@@ -263,3 +263,57 @@ try:
     print("Cloudinary configured successfully")
 except Exception as e:
     print(f"Cloudinary configuration error: {e}")
+    
+    
+    
+    # ===== Render deployment overrides (keep at the very bottom) =====
+ALLOWED_HOSTS += ['.onrender.com']
+
+_vercel_sites = [
+    "https://smart-civic-complaint-management-sy-two.vercel.app",
+    "https://smart-civic-complaint-management-sy-tau.vercel.app",
+]
+CORS_ALLOWED_ORIGINS += _vercel_sites
+CSRF_TRUSTED_ORIGINS += _vercel_sites
+
+if os.getenv('DATABASE_URL'):
+    DATABASES = {
+        'default': dj_database_url.config(
+            env='DATABASE_URL',
+            conn_max_age=600,
+            ssl_require=not DEBUG,
+        )
+    }
+
+if os.getenv('REDIS_URL'):
+    _redis_url = os.getenv('REDIS_URL')
+    CACHES = {
+        'default': {
+            'BACKEND': 'django_redis.cache.RedisCache',
+            'LOCATION': _redis_url,
+            'OPTIONS': {'CLIENT_CLASS': 'django_redis.client.DefaultClient'},
+        },
+        'otps': {
+            'BACKEND': 'django_redis.cache.RedisCache',
+            'LOCATION': _redis_url,
+            'OPTIONS': {
+                'CLIENT_CLASS': 'django_redis.client.DefaultClient',
+                'IGNORE_EXCEPTIONS': True,
+            },
+            'KEY_PREFIX': 'cpcms:otps',
+        },
+    }
+
+if os.getenv('CLOUDINARY_API_SECRET'):
+    CLOUDINARY_STORAGE = {
+        'CLOUD_NAME': os.getenv('CLOUDINARY_CLOUD_NAME'),
+        'API_KEY': os.getenv('CLOUDINARY_API_KEY'),
+        'API_SECRET': os.getenv('CLOUDINARY_API_SECRET'),
+        'SECURE': True,
+    }
+    cloudinary.config(
+        cloud_name=CLOUDINARY_STORAGE['CLOUD_NAME'],
+        api_key=CLOUDINARY_STORAGE['API_KEY'],
+        api_secret=CLOUDINARY_STORAGE['API_SECRET'],
+        secure=True,
+    )

@@ -2,7 +2,7 @@ import axios from "axios";
 import { getAccessToken, setAccessToken, getCsrfToken } from "../utils/auth";
 
 // Production Railway backend URL
-const API_BASE_URL = "https://crowd-powered-smart-complaint-management-system-production-8c6d.up.railway.app/";
+const API_BASE_URL = (import.meta.env.VITE_API_URL || "https://crowdsolve-backend-0tu4.onrender.com").replace(/\/+$/, "");
 
 const API = axios.create({
   baseURL: API_BASE_URL,
